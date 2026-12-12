@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="doc-title">Catálogo de Cámaras</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Outfit:wght@700;800&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-paper: #f2ede4;
+      --ink-color: #111111;
+      --ink-muted: #3a3835;
+      --max-width: 980px;
+      /* antes 900px */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-paper);
+      color: var(--ink-color);
+      font-family: 'Courier Prime', 'Courier New', monospace;
+      min-height: 100vh;
+      padding: 48px 24px 72px;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.06'/%3E%3C/svg%3E");
+    }
+
+    .container {
+      max-width: var(--max-width);
+      margin: 0 auto;
+    }
+
+    /* 1. Encabezado principal y títulos grandes intermedios */
+    .catalog-header {
+      text-align: center;
+      margin-bottom: 56px;
+      padding-bottom: 24px;
+      border-bottom: 2px solid rgba(17, 17, 17, 0.12);
+    }
+
+    .catalog-list .catalog-header {
+      margin-top: 24px;
+      margin-bottom: 0;
+    }
+
+    .catalog-header h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      text-transform: uppercase;
+    }
+
+    .catalog-header p {
+      margin-top: 10px;
+      font-size: 0.95rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* 2. Título de introducción para cada cámara (sin línea y resaltado) */
+    .camera-intro {
+      text-align: center;
+      margin-top: 16px;
+      margin-bottom: -34px;
+    }
+
+    .camera-intro-box {
+      display: inline-block;
+      background-color: var(--ink-color);
+      color: var(--bg-paper);
+      padding: 12px 28px;
+      box-shadow: 6px 6px 0 rgba(17, 17, 17, 0.18);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .camera-intro h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(1.3rem, 3vw, 1.95rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+      line-height: 1.15;
+    }
+
+    .camera-intro p {
+      margin-top: 6px;
+      font-size: 0.88rem;
+      color: #d8d2c7;
+      letter-spacing: 0.03em;
+    }
+
+    /* 3. Títulos de sección medianos (opcional) */
+    .section-title {
+      text-align: center;
+      margin-top: 24px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid rgba(17, 17, 17, 0.12);
+    }
+
+    .section-title h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(1.6rem, 3.5vw, 2.3rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+    }
+
+    .section-title p {
+      margin-top: 6px;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    /* Lista de cámaras */
+    .catalog-list {
+      display: flex;
+      flex-direction: column;
+      gap: 64px;
+    }
+
+    .camera-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 36px;
+    }
+
+    /* Alternancia automática que ignora los títulos */
+    .camera-row:nth-of-type(even) {
+      flex-direction: row-reverse;
+    }
+
+    /* Columna visual: agrupa la cámara + sus 3 fotos de muestra */
+    .camera-visual {
+      flex: 1 1 58%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .camera-image-wrap {
+      width: 100%;
+      height: 280px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow: visible;
+    }
+
+    .camera-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.22));
+      transition: transform 0.3s ease;
+    }
+
+    .camera-row:nth-of-type(odd) .camera-image-wrap img {
+      transform: rotate(-4deg);
+    }
+
+    .camera-row:nth-of-type(even) .camera-image-wrap img {
+      transform: rotate(4deg);
+    }
+
+    .camera-row:hover .camera-image-wrap img {
+      transform: rotate(0deg) scale(1.03);
+    }
+
+    /* Galería de 3 fotos tomadas por la cámara */
+    .camera-samples {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .camera-samples-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .camera-samples-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    .camera-samples-grid img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+      background-color: #e4ded3;
+    }
+
+    .camera-info {
+      flex: 1 1 42%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .camera-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2rem, 4vw, 2.9rem);
+      font-weight: 800;
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      color: var(--ink-color);
+    }
+
+    .camera-specs {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+
+    .camera-specs li span {
+      font-weight: 700;
+    }
+
+    .camera-desc {
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--ink-muted);
+      margin-top: 4px;
+      white-space: pre-line;
+    }
+
+    .camera-price {
+      display: inline-block;
+      align-self: flex-start;
+      margin-top: 6px;
+      padding: 5px 12px;
+      border: 2px solid var(--ink-color);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.02em;
+    }
+
+    /* Responsive para móviles */
+    @media (max-width: 680px) {
+
+      .camera-row,
+      .camera-row:nth-of-type(even) {
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+      }
+
+      .camera-intro {
+        margin-bottom: -24px;
+      }
+
+      .camera-intro-box {
+        padding: 10px 18px;
+      }
+
+      .camera-visual {
+        width: 100%;
+      }
+
+      .camera-image-wrap {
+        height: 240px;
+        padding: 12px;
+      }
+
+      .camera-info {
+        align-items: center;
+      }
+
+      .camera-price {
+        align-self: center;
+      }
+    }
+
+    /* Evita cortes al exportar a PDF */
+    @media print {
+      .camera-row {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .camera-intro,
+      .section-title,
+      .catalog-header {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+
+      .page-break {
+        break-before: page;
+        page-break-before: always;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <header class="catalog-header">
+      <h1 id="page-title"></h1>
+      <p id="page-subtitle"></p>
+    </header>
+
+    <section class="catalog-list" id="catalog-list"></section>
+  </main>
+
+  <script>
+    // =========================================================
+    // EDITA SOLO ESTA SECCIÓN PARA ACTUALIZAR TU CATÁLOGO
+    // =========================================================
+    const CONFIG = {
+      tituloPagina: "Catálogo de Cámaras Digitales",
+      subtitulo: "Cámaras compactas disponibles • Fotos reales",
+      camaras: [
+        {
+          tipo: "intro",
+          texto: "Si buscas una cámara\ncon estilo profesional"
+        },
+        {
+          imagen: "canonsx130.png",
+          fotosMuestra: [
+            "sx130 (1).jpeg",
+            "sx130 (2).jpeg",
+            "sx130 (3).jpeg"
+          ],
+          nombre: "Canon\nSX 130IS",
+          specs: [
+            { etiqueta: "Año de salida", valor: "2010" },
+            { etiqueta: "Megapíxeles", valor: "12.1" },
+            { etiqueta: "Zoom óptico", valor: "12x" }
+          ],
+          descripcion: "Diseño compacto con controles manuales y excelente zoom, como nueva!! \n\nIncluye: \nPar de pilas AA \nMemoria SD \nCorrea de mano \nCaja original \nCable de transferencia \nManuales e instrucciones",
+          precio: "$170"
+        },
+
+        {
+          tipo: "tituloPagina",
+          texto: "",
+          subtitulo: "",
+          saltoPagina: false
+        },
+        {
+          tipo: "intro",
+          texto: "Si buscas una cámara\npara salidas de noche"
+        },
+        {
+          imagen: "canonsd790.png",
+          fotosMuestra: [
+            "sd790 (1).jpeg",
+            "sd790 (2).jpeg",
+            "sd790 (3).jpeg"
+          ],
+          nombre: "Canon\nSD 790 IS \n(CON DETALLE)",
+          specs: [
+            { etiqueta: "Año de salida", valor: "2008" },
+            { etiqueta: "Megapíxeles", valor: "10" },
+            { etiqueta: "Zoom óptico", valor: "3x" }
+          ],
+          descripcion: "Cuenta con detalles esteticos por su tiempo, en tres de sus botones del medio tiene un pequeño detalle, hay que presionarlos varias veces para que hagan su funcion. La cámara toma sus fotos perfectamente \n\nIncluye: \nBateria Original \nMemoria SD \nCargador original \nCorrea de mano",
+          precio: "$50"
+        },
+
+        {
+          tipo: "tituloPagina",
+          texto: "",
+          subtitulo: "",
+          saltoPagina: false
+        },
+        {
+          tipo: "intro",
+          texto: "Si buscas una cámara\npara atesorar tus recuerdos"
+        },
+        {
+          imagen: "samsunges10.png",
+          fotosMuestra: [
+            "es10 (1).jpeg",
+            "es10 (2).jpeg",
+            "es10 (3).jpeg"
+          ],
+          nombre: "Samsung\nES10",
+          specs: [
+            { etiqueta: "Año de salida", valor: "2009" },
+            { etiqueta: "Megapíxeles", valor: "8.1" },
+            { etiqueta: "Zoom óptico", valor: "3x" }
+          ],
+          descripcion: "En perfecto estado estetico y funcional, ideal para fotos con estilo vintage!! \n\nIncluye: \nCargador Original \nMemoria SD \nFunda Protectora \nBateria Original",
+          precio: "$85"
+        },
+
+        {
+          tipo: "tituloPagina",
+          texto: "",
+          subtitulo: "",
+          saltoPagina: false
+        },
+        {
+          tipo: "intro",
+          texto: "Si buscas una cámara\npara viajes y aventuras"
+        },
+        {
+          imagen: "nikonaw100.png",
+          fotosMuestra: [
+            "aw100 (1).jpeg",
+            "aw100 (2).jpeg",
+            "aw100 (3).jpeg"
+          ],
+          nombre: "Nikon\nAW 100",
+          specs: [
+            { etiqueta: "Año de salida", valor: "2011" },
+            { etiqueta: "Megapíxeles", valor: "16" },
+            { etiqueta: "Zoom óptico", valor: "5x" }
+          ],
+          descripcion: "La cámara ideal para tus viajes a la playa, waterproof y shockproof. Impecable, como nueva!! \n\nIncluye: \nCargador Original \nMemoria SD \nEstuche Protector \nBateria Original \nCable para transferencia \nCaja original \nManuales de instruccion \nAccesorios para fotos",
+          precio: "$155"
+        },
+        {
+          tipo: "tituloPagina",
+          texto: "Contamos con\nFacilidad de pago",
+          subtitulo: "Puedes cancelar el 50% del monto total y tienes 7 días para pagar el restante, la cámara digital se enviaría o se entregaría personalmente despues del segundo pago",
+          saltoPagina: true
+        },
+        {
+          tipo: "intro",
+          texto: "Metodos de pago",
+          subtitulo: "Zelle, Binance, Zinli y para pagos en bolivares a la tasa binance del dia"
+        },
+        {
+          tipo: "tituloPagina",
+          texto: "Y si te lo preguntas... Realizamos envíos a nivel nacional",
+          subtitulo: "A través de MRW y ZOOM",
+          saltoPagina: false
+        },
+      ]
+    };
+
+    // =========================================================
+    // AUTO-RECORTE DE BORDES TRANSPARENTES
+    // =========================================================
+    function recortarTransparencia(imgEl) {
+      try {
+        const w = imgEl.naturalWidth;
+        const h = imgEl.naturalHeight;
+        if (!w || !h) return;
+
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        canvas.width = w;
+        canvas.height = h;
+        ctx.drawImage(imgEl, 0, 0);
+
+        const { data } = ctx.getImageData(0, 0, w, h);
+        let minX = w, minY = h, maxX = 0, maxY = 0;
+        let encontrado = false;
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const alpha = data[(y * w + x) * 4 + 3];
+            if (alpha > 20) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+              encontrado = true;
+            }
+          }
+        }
+
+        if (!encontrado) return;
+
+        const cropW = maxX - minX + 1;
+        const cropH = maxY - minY + 1;
+
+        const trimmed = document.createElement("canvas");
+        trimmed.width = cropW;
+        trimmed.height = cropH;
+        trimmed.getContext("2d").drawImage(
+          canvas, minX, minY, cropW, cropH, 0, 0, cropW, cropH
+        );
+
+        imgEl.src = trimmed.toDataURL("image/png");
+      } catch (err) {
+        console.warn(
+          "Auto-recorte bloqueado en file://. Abre el catálogo con 'python -m http.server 8000'."
+        );
+      }
+    }
+
+    // =========================================================
+    // RENDERIZADO AUTOMÁTICO
+    // =========================================================
+    document.getElementById("doc-title").textContent = CONFIG.tituloPagina.replace(/\n/g, " ");
+    document.getElementById("page-title").innerHTML = CONFIG.tituloPagina.replace(/\n/g, "<br>");
+
+    const subtitleEl = document.getElementById("page-subtitle");
+    if (CONFIG.subtitulo) {
+      subtitleEl.textContent = CONFIG.subtitulo;
+    } else {
+      subtitleEl.remove();
+    }
+
+    const listEl = document.getElementById("catalog-list");
+
+    CONFIG.camaras.forEach((cam) => {
+      if (cam.tipo === "tituloPagina") {
+        const headerEl = document.createElement("header");
+        headerEl.className = "catalog-header" + (cam.saltoPagina ? " page-break" : "");
+        headerEl.innerHTML = `
+          <h1>${cam.texto.replace(/\n/g, "<br>")}</h1>
+          ${cam.subtitulo ? `<p>${cam.subtitulo}</p>` : ""}
+        `;
+        listEl.appendChild(headerEl);
+        return;
+      }
+
+      if (cam.tipo === "intro") {
+        const introEl = document.createElement("div");
+        introEl.className = "camera-intro";
+        introEl.innerHTML = `
+          <div class="camera-intro-box">
+            <h2>${cam.texto.replace(/\n/g, "<br>")}</h2>
+            ${cam.subtitulo ? `<p>${cam.subtitulo}</p>` : ""}
+          </div>
+        `;
+        listEl.appendChild(introEl);
+        return;
+      }
+
+      if (cam.tipo === "titulo") {
+        const titleEl = document.createElement("div");
+        titleEl.className = "section-title";
+        titleEl.innerHTML = `
+          <h2>${cam.texto.replace(/\n/g, "<br>")}</h2>
+          ${cam.subtitulo ? `<p>${cam.subtitulo}</p>` : ""}
+        `;
+        listEl.appendChild(titleEl);
+        return;
+      }
+
+      const row = document.createElement("article");
+      row.className = "camera-row";
+
+      const specsHTML = (cam.specs || [])
+        .map((s) => `<li>${s.etiqueta}: <span>${s.valor}</span></li>`)
+        .join("");
+
+      const descHTML = cam.descripcion
+        ? `<p class="camera-desc">${cam.descripcion}</p>`
+        : "";
+
+      const priceHTML = cam.precio
+        ? `<div class="camera-price">${cam.precio}</div>`
+        : "";
+
+      const samplesHTML =
+        cam.fotosMuestra && cam.fotosMuestra.length > 0
+          ? `
+            <div class="camera-samples">
+              <span class="camera-samples-label">Fotos tomadas con esta cámara</span>
+              <div class="camera-samples-grid">
+                ${cam.fotosMuestra
+            .slice(0, 3)
+            .map((src, i) => `<img src="${src}" alt="Muestra ${i + 1} de ${cam.nombre.replace(/\n/g, " ")}" loading="lazy" />`)
+            .join("")}
+              </div>
+            </div>
+          `
+          : "";
+
+      row.innerHTML = `
+        <div class="camera-visual">
+          <div class="camera-image-wrap">
+            <img class="main-camera-img" alt="${cam.nombre.replace(/\n/g, " ")}" />
+          </div>
+          ${samplesHTML}
+        </div>
+        <div class="camera-info">
+          <h2 class="camera-name">${cam.nombre.replace(/\n/g, "<br>")}</h2>
+          ${specsHTML ? `<ul class="camera-specs">${specsHTML}</ul>` : ""}
+          ${descHTML}
+          ${priceHTML}
+        </div>
+      `;
+
+      const imgEl = row.querySelector(".main-camera-img");
+      imgEl.addEventListener("load", () => recortarTransparencia(imgEl), { once: true });
+      imgEl.src = cam.imagen;
+
+      listEl.appendChild(row);
+    });
+  </script>
+</body>
+
+</html>
