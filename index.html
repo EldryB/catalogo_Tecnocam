@@ -18,7 +18,6 @@
       --ink-color: #111111;
       --ink-muted: #3a3835;
       --max-width: 980px;
-      /* antes 900px */
     }
 
     * {
@@ -267,7 +266,66 @@
       letter-spacing: 0.02em;
     }
 
+    /* NUEVO: Bloque uniforme de información final (Pagos y Envíos) */
+    .info-section {
+      margin-top: 24px;
+      padding-top: 40px;
+      border-top: 2px solid rgba(17, 17, 17, 0.14);
+    }
+
+    .info-section-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      text-align: center;
+      letter-spacing: -0.02em;
+      margin-bottom: 28px;
+    }
+
+    .info-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .info-card {
+      background-color: rgba(255, 255, 255, 0.45);
+      border: 2px solid var(--ink-color);
+      box-shadow: 5px 5px 0 rgba(17, 17, 17, 0.14);
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: center;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .info-card h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      line-height: 1.15;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(17, 17, 17, 0.15);
+    }
+
+    .info-card p {
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      white-space: pre-line;
+    }
+
     /* Responsive para móviles */
+    @media (max-width: 760px) {
+      .info-cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media (max-width: 680px) {
 
       .camera-row,
@@ -305,7 +363,8 @@
 
     /* Evita cortes al exportar a PDF */
     @media print {
-      .camera-row {
+      .camera-row,
+      .info-section {
         break-inside: avoid;
         page-break-inside: avoid;
       }
@@ -322,6 +381,56 @@
         page-break-before: always;
       }
     }
+
+    /* Botón flotante de WhatsApp */
+    .whatsapp-float {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background-color: #25D366;
+      color: #111111;
+      text-decoration: none;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      padding: 12px 20px;
+      border: 2px solid #111111;
+      box-shadow: 5px 5px 0 rgba(17, 17, 17, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .whatsapp-float:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0 rgba(17, 17, 17, 0.3);
+    }
+
+    .whatsapp-float svg {
+      width: 22px;
+      height: 22px;
+      fill: #111111;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 680px) {
+      .whatsapp-float {
+        bottom: 16px;
+        right: 16px;
+        padding: 10px 16px;
+        font-size: 0.85rem;
+      }
+    }
+
+    @media print {
+      .whatsapp-float {
+        display: none;
+      }
+    }
   </style>
 </head>
 
@@ -335,6 +444,18 @@
     <section class="catalog-list" id="catalog-list"></section>
   </main>
 
+  <a
+    href="https://wa.me/584120226799?text=Hola!%20Vi%20el%20cat%C3%A1logo%20de%20c%C3%A1maras%20digitales%20y%20quiero%20m%C3%A1s%20informaci%C3%B3n"
+    class="whatsapp-float"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Contactar por WhatsApp"
+  >
+    <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+      <path d="M16.002 3C8.832 3 3 8.832 3 16.002c0 2.294.6 4.534 1.738 6.508L3 29l6.666-1.748A12.94 12.94 0 0 0 16.002 29C23.172 29 29 23.172 29 16.002 29 8.832 23.172 3 16.002 3zm0 23.816a10.77 10.77 0 0 1-5.498-1.508l-.394-.234-3.956 1.038 1.056-3.856-.256-.408a10.768 10.768 0 0 1-1.652-5.846c0-5.956 4.844-10.8 10.8-10.8 5.956 0 10.8 4.844 10.8 10.8 0 5.956-4.844 10.814-10.9 10.814zm5.924-8.086c-.324-.162-1.92-.948-2.218-1.056-.298-.108-.514-.162-.73.162-.216.324-.838 1.056-1.028 1.272-.19.216-.38.244-.704.082-.324-.162-1.37-.504-2.61-1.61-.964-.86-1.616-1.922-1.806-2.246-.19-.324-.02-.5.142-.66.146-.146.324-.38.486-.57.162-.19.216-.324.324-.54.108-.216.054-.406-.028-.568-.082-.162-.73-1.76-1.002-2.41-.264-.632-.532-.546-.73-.556-.19-.01-.406-.012-.622-.012-.216 0-.568.082-.866.406-.298.324-1.136 1.11-1.136 2.706 0 1.596 1.164 3.138 1.326 3.354.162.216 2.29 3.498 5.548 4.904.774.334 1.38.534 1.852.684.778.248 1.486.212 2.046.128.624-.094 1.92-.784 2.19-1.542.27-.758.27-1.408.19-1.542-.082-.134-.298-.216-.622-.378z"/>
+    </svg>
+    <span>WhatsApp</span>
+  </a>
   <script>
     // =========================================================
     // EDITA SOLO ESTA SECCIÓN PARA ACTUALIZAR TU CATÁLOGO
@@ -444,23 +565,27 @@
           descripcion: "La cámara ideal para tus viajes a la playa, waterproof y shockproof. Impecable, como nueva!! \n\nIncluye: \nCargador Original \nMemoria SD \nEstuche Protector \nBateria Original \nCable para transferencia \nCaja original \nManuales de instruccion \nAccesorios para fotos",
           precio: "$155"
         },
+
+        // SECCIÓN FINAL UNIFORME
         {
-          tipo: "tituloPagina",
-          texto: "Contamos con\nFacilidad de pago",
-          subtitulo: "Puedes cancelar el 50% del monto total y tienes 7 días para pagar el restante, la cámara digital se enviaría o se entregaría personalmente despues del segundo pago",
-          saltoPagina: true
-        },
-        {
-          tipo: "intro",
-          texto: "Metodos de pago",
-          subtitulo: "Zelle, Binance, Zinli y para pagos en bolivares a la tasa binance del dia"
-        },
-        {
-          tipo: "tituloPagina",
-          texto: "Y si te lo preguntas... Realizamos envíos a nivel nacional",
-          subtitulo: "A través de MRW y ZOOM",
-          saltoPagina: false
-        },
+          tipo: "infoCards",
+          tituloSeccion: "Información de Compra y Envíos",
+          saltoPagina: true,
+          tarjetas: [
+            {
+              titulo: "Facilidad de Pago",
+              texto: "Puedes cancelar el 50% del monto total y tienes 7 días para pagar el restante.\n\nLa cámara se envía o entrega personalmente después del segundo pago."
+            },
+            {
+              titulo: "Métodos de Pago",
+              texto: "Zelle, Binance, Zinli y pagos en bolívares a la tasa Binance del día."
+            },
+            {
+              titulo: "Envíos Nacionales",
+              texto: "Realizamos envíos seguros a todo el país a través de MRW y ZOOM."
+            }
+          ]
+        }
       ]
     };
 
@@ -564,6 +689,28 @@
           ${cam.subtitulo ? `<p>${cam.subtitulo}</p>` : ""}
         `;
         listEl.appendChild(titleEl);
+        return;
+      }
+
+      if (cam.tipo === "infoCards") {
+        const sectionEl = document.createElement("section");
+        sectionEl.className = "info-section" + (cam.saltoPagina ? " page-break" : "");
+        const cardsHTML = (cam.tarjetas || [])
+          .map(
+            (t) => `
+            <div class="info-card">
+              <h3>${t.titulo}</h3>
+              <p>${t.texto}</p>
+            </div>
+          `
+          )
+          .join("");
+
+        sectionEl.innerHTML = `
+          ${cam.tituloSeccion ? `<h2 class="info-section-title">${cam.tituloSeccion}</h2>` : ""}
+          <div class="info-cards-grid">${cardsHTML}</div>
+        `;
+        listEl.appendChild(sectionEl);
         return;
       }
 
