@@ -153,6 +153,7 @@
     }
 
     .camera-image-wrap {
+      position: relative;
       width: 100%;
       height: 280px;
       display: flex;
@@ -162,7 +163,7 @@
       overflow: visible;
     }
 
-    .camera-image-wrap img {
+    .camera-image-wrap .main-camera-img {
       width: 100%;
       height: 100%;
       object-fit: contain;
@@ -171,16 +172,35 @@
       transition: transform 0.3s ease;
     }
 
-    .camera-row:nth-of-type(odd) .camera-image-wrap img {
+    .camera-row:nth-of-type(odd) .camera-image-wrap .main-camera-img {
       transform: rotate(-4deg);
     }
 
-    .camera-row:nth-of-type(even) .camera-image-wrap img {
+    .camera-row:nth-of-type(even) .camera-image-wrap .main-camera-img {
       transform: rotate(4deg);
     }
 
-    .camera-row:hover .camera-image-wrap img {
+    .camera-row:hover .camera-image-wrap .main-camera-img {
       transform: rotate(0deg) scale(1.03);
+    }
+
+    /* Etiqueta de VENDIDO encima de la cámara */
+    .camera-row.is-sold .main-camera-img {
+      opacity: 0.72;
+      filter: grayscale(25%) drop-shadow(0 14px 16px rgba(0, 0, 0, 0.22));
+    }
+
+    .sold-badge {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-8deg);
+      width: 72%;
+      max-height: 75%;
+      object-fit: contain;
+      z-index: 10;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
     }
 
     /* Galería de 3 fotos tomadas por la cámara */
@@ -266,7 +286,7 @@
       letter-spacing: 0.02em;
     }
 
-    /* NUEVO: Bloque uniforme de información final (Pagos y Envíos) */
+    /* Bloque uniforme de información final (Pagos, Envíos y Encargos) */
     .info-section {
       margin-top: 24px;
       padding-top: 40px;
@@ -285,7 +305,7 @@
 
     .info-cards-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 20px;
     }
 
@@ -456,6 +476,7 @@
     </svg>
     <span>WhatsApp</span>
   </a>
+
   <script>
     // =========================================================
     // EDITA SOLO ESTA SECCIÓN PARA ACTUALIZAR TU CATÁLOGO
@@ -463,6 +484,7 @@
     const CONFIG = {
       tituloPagina: "Catálogo de Cámaras Digitales",
       subtitulo: "Cámaras compactas disponibles • Fotos reales",
+      imagenVendido: "vendido.png",
       camaras: [
         {
           tipo: "intro",
@@ -497,6 +519,7 @@
         },
         {
           imagen: "canonsd790.png",
+          vendido: true, // <-- Muestra vendido.png encima de la cámara
           fotosMuestra: [
             "sd790 (1).jpeg",
             "sd790 (2).jpeg",
@@ -719,7 +742,7 @@
       }
 
       const row = document.createElement("article");
-      row.className = "camera-row";
+      row.className = "camera-row" + (cam.vendido ? " is-sold" : "");
 
       const specsHTML = (cam.specs || [])
         .map((s) => `<li>${s.etiqueta}: <span>${s.valor}</span></li>`)
@@ -748,10 +771,15 @@
           `
           : "";
 
+      const soldHTML = cam.vendido
+        ? `<img class="sold-badge" alt="Vendido" />`
+        : "";
+
       row.innerHTML = `
         <div class="camera-visual">
           <div class="camera-image-wrap">
             <img class="main-camera-img" alt="${cam.nombre.replace(/\n/g, " ")}" />
+            ${soldHTML}
           </div>
           ${samplesHTML}
         </div>
@@ -766,6 +794,12 @@
       const imgEl = row.querySelector(".main-camera-img");
       imgEl.addEventListener("load", () => recortarTransparencia(imgEl), { once: true });
       imgEl.src = cam.imagen;
+
+      if (cam.vendido) {
+        const soldEl = row.querySelector(".sold-badge");
+        soldEl.addEventListener("load", () => recortarTransparencia(soldEl), { once: true });
+        soldEl.src = CONFIG.imagenVendido || "vendido.png";
+      }
 
       listEl.appendChild(row);
     });
